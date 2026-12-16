@@ -101,11 +101,11 @@ form?.addEventListener('submit', async event => {
       throw Object.assign(new Error(text || `HTTP ${response.status}`), { code: 'REGISTRATION_FAILED' });
     }
 
-    if (!response.ok) {
+    if (!response.ok || !result.registrationNumber || !result.qrDataUrl) {
       throw Object.assign(new Error(result.message || result.error || `HTTP ${response.status}`), { code: result.error });
     }
 
-    localStorage.setItem('tyf-registration-result', JSON.stringify({
+    localStorage.setItem('tyf-202703-registration-result', JSON.stringify({
       ...result,
       savedAt: Date.now()
     }));
@@ -113,9 +113,7 @@ form?.addEventListener('submit', async event => {
   } catch (error) {
     const code = error?.name === 'AbortError' ? 'REQUEST_TIMEOUT' : error?.code;
     status.className = 'status-message status-error';
-    status.textContent = error?.message && error.message !== code && error.name !== 'AbortError'
-      ? error.message
-      : messageFor(code, lang);
+    status.textContent = messageFor(code, lang);
     buttons.forEach(button => { button.disabled = false; });
     console.error('Visitor registration failed:', error);
   }

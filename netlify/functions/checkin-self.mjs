@@ -2,8 +2,8 @@ import { createHmac, createHash, timingSafeEqual } from 'node:crypto';
 import { adminClient, json } from './_shared.mjs';
 
 const COOKIE = '__Host-tyf-self-checkin';
-const EVENT_START = Date.parse('2026-10-20T00:00:00+09:00');
-const EVENT_END = Date.parse('2026-10-23T00:00:00+09:00');
+const EVENT_START = Date.parse('2027-03-23T00:00:00+09:00');
+const EVENT_END = Date.parse('2027-03-26T00:00:00+09:00');
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_BODY_BYTES = 4096;
 
@@ -84,7 +84,7 @@ export function createHandler({ env = process.env, client = adminClient, clock =
     if (!token) return json({ error: 'INVALID_QR_CODE' }, 400);
     // Verified production configuration; these identifiers are not credentials.
     const actorUserId = env.SELF_CHECKIN_ACTOR_USER_ID ?? '269fc015-9bc4-4ac6-8f6d-9acdd0893a59';
-    const eventCode = env.SELF_CHECKIN_EVENT_CODE ?? 'TYF-TYO-AW26';
+    const eventCode = 'TYF-TYO-SS27';
     if (!UUID.test(actorUserId || '') || !eventCode) {
       return json({ error: 'SERVICE_NOT_CONFIGURED' }, 503);
     }

@@ -3,7 +3,7 @@ import QRCode from 'qrcode';
 import { Resend } from 'resend';
 import { adminClient, json } from './_shared.mjs';
 
-const EVENT_CODE = process.env.EVENT_CODE || 'TYF-TYO-AW26';
+const EVENT_CODE = 'TYF-TYO-SS27';
 const ALLOWED_LANGUAGES = new Set(['ja', 'en']);
 const MAX_LENGTHS = {
   fullName: 120,
@@ -50,9 +50,10 @@ function siteUrl() {
 
 function confirmationHtml({ language, fullName, registrationNumber, plannedDates }) {
   const ja = language === 'ja';
+  fullName = fullName.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
   const dates = plannedDates.join(', ');
   return `
-    <div style="font-family:Arial,sans-serif;line-height:1.7;color:#4B1E3F">
+    <div style="font-family:Arial,sans-serif;line-height:1.7;color:#354858">
       <h2>THE YARN FAIR IN TOKYO™</h2>
       <p>${ja ? `${fullName} 様` : `Dear ${fullName},`}</p>
       <p>${ja ? '来場登録が完了しました。' : 'Your visitor registration is complete.'}</p>
@@ -60,8 +61,8 @@ function confirmationHtml({ language, fullName, registrationNumber, plannedDates
       <strong>${ja ? '来場予定日' : 'Planned visit date(s)'}:</strong> ${dates}</p>
       <p>${ja ? '会場受付で下記QRコードをご提示ください。' : 'Please present the QR code below at reception.'}</p>
       <p><img src="cid:visitor-qr" width="260" alt="Visitor QR code"></p>
-      <p>WITH HARAJUKU HALL<br>2026.10.20–22</p>
-      <p>Organized by ANDES JAPAN LLC / アンデスジャパン合同会社</p>
+      <p>WITH HARAJUKU HALL<br>2027.03.23–25</p>
+      <p>Organized by ANDES GLOBAL</p>
     </div>`;
 }
 
@@ -77,6 +78,7 @@ export default async (request) => {
     return json({ error: 'INVALID_JSON' }, 400);
   }
 
+  if (!input || typeof input !== 'object') return json({ error: 'INVALID_JSON' }, 400);
   // Honeypot: normal users never fill this field.
   if (text(input.website, 200)) {
     return json({ error: 'REGISTRATION_REJECTED' }, 400);
@@ -110,7 +112,11 @@ export default async (request) => {
   if (!payload.privacyConsent) return json({ error: 'PRIVACY_CONSENT_REQUIRED' }, 400);
   if (payload.plannedVisitDates.length < 1) return json({ error: 'VISIT_DATE_REQUIRED' }, 400);
 
+  if (payload.plannedVisitDates.some(day => !['2027-03-23','2027-03-24','2027-03-25'].includes(day))) {
+    return json({ error: 'INVALID_VISIT_DATE' }, 400);
+  }
   try {
+    const publicUrl = siteUrl() || 'https://the-yarn-fair-in-tokyo.com';
     const supabase = adminClient();
     const userAgent = text(request.headers.get('user-agent'), 500);
 
@@ -150,67 +156,69 @@ export default async (request) => {
     }
 
     const result = Array.isArray(data) ? data[0] : data;
-    const publicUrl = siteUrl();
-    if (!publicUrl) throw new Error('PUBLIC_SITE_URL_MISSING');
+
 
     const qrUrl = `${publicUrl}/checkin.html?token=${encodeURIComponent(result.qrToken)}`;
     const qrBuffer = await QRCode.toBuffer(qrUrl, {
       width: 420,
       margin: 2,
       errorCorrectionLevel: 'M',
-      color: { dark: '#4B1E3F', light: '#FFFFFF' }
+      color: { dark: '#354858', light: '#FFFFFF' }
     });
 
     let emailSent = false;
     let emailError = null;
     if (process.env.RESEND_API_KEY && process.env.FROM_EMAIL) {
-      const resend = new Resend(process.env.RESEND_API_KEY);
-      const subject = payload.language === 'en'
-        ? 'Visitor registration complete | THE YARN FAIR IN TOKYO™'
-        : '【THE YARN FAIR IN TOKYO™】来場登録完了';
+      try {
+        const resend = new Resend(process.env.RESEND_API_KEY);
+        const subject = payload.language === 'en'
+          ? 'Visitor registration complete | THE YARN FAIR IN TOKYO™'
+          : '【THE YARN FAIR IN TOKYO™】来場登録完了';
 
-      const { data: sent, error: sendError } = await resend.emails.send({
-        from: process.env.FROM_EMAIL,
-        to: [payload.email],
-        subject,
-        html: confirmationHtml({
+        const { data: sent, error: sendError } = await resend.emails.send({
+          from: process.env.FROM_EMAIL,
+          to: [payload.email],
+          subject,
+          html: confirmationHtml({
+            language: payload.language,
+            fullName: payload.fullName,
+            registrationNumber: result.registrationNumber,
+            plannedDates: payload.plannedVisitDates
+          }),
+          attachments: [{
+            content: qrBuffer.toString('base64'),
+            filename: 'the-yarn-fair-visitor-qr.png',
+            contentId: 'visitor-qr'
+          }]
+        });
+
+        emailSent = !sendError;
+        emailError = sendError?.message || null;
+
+        await supabase.from('notifications').insert({
+          event_id: result.eventId,
+          registration_id: result.registrationId,
+          channel: 'email',
+          template_code: 'registration_confirmation',
+          recipient: payload.email,
           language: payload.language,
-          fullName: payload.fullName,
-          registrationNumber: result.registrationNumber,
-          plannedDates: payload.plannedVisitDates
-        }),
-        attachments: [{
-          content: qrBuffer.toString('base64'),
-          filename: 'the-yarn-fair-visitor-qr.png',
-          contentId: 'visitor-qr'
-        }]
-      });
-
-      emailSent = !sendError;
-      emailError = sendError?.message || null;
-
-      await supabase.from('notifications').insert({
-        event_id: result.eventId,
-        registration_id: result.registrationId,
-        channel: 'email',
-        template_code: 'registration_confirmation',
-        recipient: payload.email,
-        language: payload.language,
-        status: emailSent ? 'sent' : 'failed',
-        provider_message_id: sent?.id || null,
-        payload: { registrationNumber: result.registrationNumber },
-        attempt_count: 1,
-        last_error: emailError,
-        sent_at: emailSent ? new Date().toISOString() : null
-      });
+          status: emailSent ? 'sent' : 'failed',
+          provider_message_id: sent?.id || null,
+          payload: { registrationNumber: result.registrationNumber },
+          attempt_count: 1,
+          last_error: emailError,
+          sent_at: emailSent ? new Date().toISOString() : null
+        });
+      } catch {
+        console.warn('Could not send or log registration confirmation');
+      }
     }
 
     return json({
       registrationNumber: result.registrationNumber,
       qrToken: result.qrToken,
       qrDataUrl: `data:image/png;base64,${qrBuffer.toString('base64')}`,
-      emailSent,
-      emailError
+      emailSent
     }, 201);
   } catch (error) {
     console.error('Registration failure:', error);

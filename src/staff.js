@@ -307,9 +307,10 @@ async function loadAdmin() {
   const { data: registrations, error } = await supabase
     .from('registrations')
     .select(`
-      id,registration_number,registered_at,planned_visit_dates,status,
+      id,registration_number,registered_at,planned_visit_dates,status,events!inner(event_code),
       visitors(full_name,company_name,email,phone,industry)
     `)
+    .eq('events.event_code', 'TYF-TYO-SS27')
     .order('registered_at', { ascending: false })
     .limit(5000);
 
@@ -386,7 +387,7 @@ window.exportCsv = () => {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `TYF_AW2026_${new Date().toISOString().slice(0,10)}.csv`;
+  a.download = `TYF_202703_${new Date().toISOString().slice(0,10)}.csv`;
   a.click();
   URL.revokeObjectURL(url);
 };
@@ -400,7 +401,7 @@ window.exportExcel = () => {
     { wch: 28 }, { wch: 28 }, { wch: 18 }, { wch: 12 }
   ];
   XLSX.utils.book_append_sheet(workbook, worksheet, 'Visitors');
-  XLSX.writeFile(workbook, `TYF_AW2026_${new Date().toISOString().slice(0, 10)}.xlsx`);
+  XLSX.writeFile(workbook, `TYF_202703_${new Date().toISOString().slice(0, 10)}.xlsx`);
 };
 
 function parseQrToken(rawValue) {
