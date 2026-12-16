@@ -64,7 +64,7 @@ async function currentEvent(admin) {
   const { data, error } = await admin
     .from('events')
     .select('id,event_code')
-    .eq('event_code', process.env.EVENT_CODE || 'TYF-TYO-AW26')
+    .eq('event_code', 'TYF-TYO-SS27')
     .single();
   if (error) throw error;
   return data;
@@ -77,7 +77,7 @@ async function list(admin) {
       exhibitor_contacts(id,contact_name_local,contact_name_en,organization_label_local,organization_label_en,email,phone,is_primary,display_order)
     ),events!inner(event_code)
   `)
-    .eq('events.event_code', process.env.EVENT_CODE || 'TYF-TYO-AW26')
+    .eq('events.event_code', 'TYF-TYO-SS27')
     .order('display_order', { ascending: true });
   if (error) throw error;
   return data || [];

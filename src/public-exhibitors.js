@@ -24,13 +24,13 @@ async function loadExhibitors(){
       ),
       events!inner(event_code,is_public)
     `)
-    .eq('events.event_code','TYF-TYO-AW26')
+    .eq('events.event_code','TYF-TYO-SS27')
     .eq('events.is_public',true)
     .eq('is_published',true)
     .order('display_order',{ascending:true});
 
   if(error) throw error;
-  cached=(data||[]).map(row=>({
+  cached=(data||[]).filter(row=>row.exhibitors?.is_active).map(row=>({
     eventExhibitorId:row.id,
     displayOrder:row.display_order,
     boothCode:row.booth_code,
@@ -75,7 +75,7 @@ function renderDetail(){
   const mount=document.querySelector('[data-company-detail]');
   if(!mount) return;
   const requested=new URLSearchParams(location.search).get('id');
-  const company=cached.find(c=>c.id===requested)||cached[0];
+  const company=cached.find(c=>c.id===requested);
   if(!company){ mount.innerHTML='<p>No exhibitor data.</p>'; return; }
   const selected=lang();
   const description=selected==='en'?(company.description_en||company.description_local):(company.description_local||company.description_en);
@@ -98,14 +98,21 @@ function renderDetail(){
     <p><a class="btn" href="/exhibitors.html">${selected==='en'?'Back to Exhibitors':'出展企業一覧へ戻る'}</a></p>`;
 }
 
-function renderAll(){ renderGrid(); renderContacts(); renderDetail(); }
+function renderAll(){
+  if (!cached.length) {
+    const loading=document.querySelector('[data-exhibitor-loading]');
+    if(loading) loading.textContent=lang()==='en'?'The March 2027 exhibitor list will be announced here.':'2027年3月展の出展企業は、こちらで近日公開します。';
+    return;
+  }
+  renderGrid(); renderContacts(); renderDetail();
+}
 
 async function init(){
   const loading=document.querySelector('[data-exhibitor-loading]');
   try{
     await loadExhibitors();
     renderAll();
-    if(loading) loading.hidden=true;
+    if(loading) loading.hidden=cached.length>0;
   }catch(error){
     console.error(error);
     if(loading){loading.textContent=document.documentElement.lang==='en'?'Unable to load exhibitors.':'出展企業情報を読み込めませんでした。';}
