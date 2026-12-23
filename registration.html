@@ -26,7 +26,7 @@
 
       <a class="nav-item" data-action="close-menu" href="registration.html">
         <span>REGISTRATION</span>
-        <small class="ja">来場登録</small>
+        <small class="ja">事前来場登録</small>
       </a>
 
       <a class="nav-item" data-action="close-menu" href="contact.html">
@@ -42,8 +42,11 @@
     </nav>
   </div>
 </header>
-<section class="section"><div class="kicker">VISITOR REGISTRATION</div><h1 class="ja">来場登録</h1><h1 class="en">Visitor Registration</h1>
+<section class="section"><div class="kicker">VISITOR REGISTRATION</div>
+<h1><span class="ja">事前来場登録</span><span class="en">Visitor Pre-Registration</span></h1>
 <p>WITH HARAJUKU HALL · 2027.03.23–25</p>
+<p class="ja">登録完了画面のQRコードを保存し、当日受付でご提示ください。</p>
+<p class="en">Save the QR code shown after registration and present it at the reception desk when you arrive.</p>
 <p class="ja">* は必須項目です。来場予定日を1日以上お選びください。</p><p class="en">* Required fields. Select at least one visit date.</p><form method="post" id="visitor-registration" class="form">
 <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
 <div class="field-grid"><div class="field"><label for="full_name" class="ja">氏名 *</label><label for="full_name" class="en">Name *</label><input id="full_name" name="full_name" required></div><div class="field"><label for="roman_name" class="ja">氏名〈英字〉</label><label for="roman_name" class="en">Name in Roman letters</label><input id="roman_name" name="roman_name"></div></div>
@@ -51,7 +54,7 @@
 <div class="field-grid"><div class="field"><label for="department" class="ja">部署</label><label for="department" class="en">Department</label><input id="department" name="department"></div><div class="field"><label for="position_title" class="ja">役職</label><label for="position_title" class="en">Position</label><input id="position_title" name="position_title"></div></div>
 <div class="field-grid"><div class="field"><label for="email">Email *</label><input id="email" type="email" name="email" required></div><div class="field"><label for="phone" class="ja">電話番号 *</label><label for="phone" class="en">Phone *</label><input id="phone" type="tel" name="phone" required></div></div>
 <div class="field-grid"><div class="field"><label for="country_region" class="ja">国・地域</label><label for="country_region" class="en">Country / Region</label><input id="country_region" name="country_region"></div><div class="field"><label for="industry" class="ja">業種 *</label><label for="industry" class="en">Industry *</label><select id="industry" name="industry" required><option value="">--</option><option>Apparel Brand</option><option>Trading Company</option><option>Knitter</option><option>OEM / ODM</option><option>Designer</option><option>Retail</option><option>Material Manufacturer</option><option>Media</option><option>School / Student</option><option>Other</option></select></div></div>
-<fieldset class="field"><legend class="ja">来場予定日〈複数選択可〉</legend><legend class="en">Planned visit dates (select one or more)</legend><label class="checkline"><input type="checkbox" name="planned_visit_dates" value="2027-03-23">2027.03.23　13:00–19:00</label><label class="checkline"><input type="checkbox" name="planned_visit_dates" value="2027-03-24">2027.03.24　9:30–18:00</label><label class="checkline"><input type="checkbox" name="planned_visit_dates" value="2027-03-25">2027.03.25　9:30–17:00</label></fieldset>
+<fieldset class="field"><legend><span class="ja">来場予定日〈複数選択可〉 *</span><span class="en">Planned visit dates (select one or more) *</span></legend><label class="checkline"><input type="checkbox" name="planned_visit_dates" value="2027-03-23">2027.03.23　13:00–19:00</label><label class="checkline"><input type="checkbox" name="planned_visit_dates" value="2027-03-24">2027.03.24　9:30–18:00</label><label class="checkline"><input type="checkbox" name="planned_visit_dates" value="2027-03-25">2027.03.25　9:30–17:00</label></fieldset>
 <fieldset class="field"><legend class="ja">興味のある素材〈任意〉</legend><legend class="en">Materials of interest</legend><label class="checkline"><input type="checkbox" name="interest_materials" value="Cashmere">Cashmere</label><label class="checkline"><input type="checkbox" name="interest_materials" value="Wool / Merino">Wool / Merino</label><label class="checkline"><input type="checkbox" name="interest_materials" value="Cotton">Cotton</label><label class="checkline"><input type="checkbox" name="interest_materials" value="Linen">Linen</label><label class="checkline"><input type="checkbox" name="interest_materials" value="Alpaca">Alpaca</label><label class="checkline"><input type="checkbox" name="interest_materials" value="Fancy Yarn">Fancy Yarn</label><label class="checkline"><input type="checkbox" name="interest_materials" value="Sustainable Materials">Sustainable Materials</label></fieldset>
 <div class="field"><label for="organizer_message" class="ja">主催者への連絡事項〈任意〉</label><label for="organizer_message" class="en">Message to the organizer</label><textarea id="organizer_message" name="organizer_message"></textarea></div>
 <label class="field checkline"><input type="checkbox" name="privacy_consent" required><span class="ja">個人情報の取扱いに同意します〈必須〉</span><span class="en">I agree to the handling of personal information</span></label>
