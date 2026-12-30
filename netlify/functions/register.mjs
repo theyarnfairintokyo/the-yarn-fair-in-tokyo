@@ -168,6 +168,7 @@ export default async (request) => {
 
     let emailSent = false;
     let emailError = null;
+    if (!process.env.RESEND_API_KEY || !process.env.FROM_EMAIL) console.warn('Registration email configuration missing: set RESEND_API_KEY and FROM_EMAIL');
     if (process.env.RESEND_API_KEY && process.env.FROM_EMAIL) {
       try {
         const resend = new Resend(process.env.RESEND_API_KEY);
@@ -194,6 +195,7 @@ export default async (request) => {
 
         emailSent = !sendError;
         emailError = sendError?.message || null;
+        if (sendError) console.warn('Registration email provider rejected the message', sendError.name || 'unknown');
 
         await supabase.from('notifications').insert({
           event_id: result.eventId,
