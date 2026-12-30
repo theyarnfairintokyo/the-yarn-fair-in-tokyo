@@ -1,6 +1,5 @@
 import { createHash } from 'node:crypto';
 import QRCode from 'qrcode';
-import { Resend } from 'resend';
 import { adminClient, json } from './_shared.mjs';
 
 const EVENT_CODE = 'TYF-TYO-SS27';
@@ -46,24 +45,6 @@ function hashAuditValue(value) {
 
 function siteUrl() {
   return String(process.env.PUBLIC_SITE_URL || process.env.URL || '').replace(/\/$/, '');
-}
-
-function confirmationHtml({ language, fullName, registrationNumber, plannedDates }) {
-  const ja = language === 'ja';
-  fullName = fullName.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-  const dates = plannedDates.join(', ');
-  return `
-    <div style="font-family:Arial,sans-serif;line-height:1.7;color:#354858">
-      <h2>THE YARN FAIR IN TOKYO™</h2>
-      <p>${ja ? `${fullName} 様` : `Dear ${fullName},`}</p>
-      <p>${ja ? '来場登録が完了しました。' : 'Your visitor registration is complete.'}</p>
-      <p><strong>${ja ? '受付番号' : 'Registration No.'}:</strong> ${registrationNumber}<br>
-      <strong>${ja ? '来場予定日' : 'Planned visit date(s)'}:</strong> ${dates}</p>
-      <p>${ja ? '会場受付で下記QRコードをご提示ください。' : 'Please present the QR code below at reception.'}</p>
-      <p><img src="cid:visitor-qr" width="260" alt="Visitor QR code"></p>
-      <p>WITH HARAJUKU HALL<br>2027.03.23–25</p>
-      <p>Organized by ANDES GLOBAL</p>
-    </div>`;
 }
 
 export default async (request) => {
@@ -166,61 +147,12 @@ export default async (request) => {
       color: { dark: '#354858', light: '#FFFFFF' }
     });
 
-    let emailSent = false;
-    let emailError = null;
-    if (!process.env.RESEND_API_KEY || !process.env.FROM_EMAIL) console.warn('Registration email configuration missing: set RESEND_API_KEY and FROM_EMAIL');
-    if (process.env.RESEND_API_KEY && process.env.FROM_EMAIL) {
-      try {
-        const resend = new Resend(process.env.RESEND_API_KEY);
-        const subject = payload.language === 'en'
-          ? 'Visitor registration complete | THE YARN FAIR IN TOKYO™'
-          : '【THE YARN FAIR IN TOKYO™】来場登録完了';
-
-        const { data: sent, error: sendError } = await resend.emails.send({
-          from: process.env.FROM_EMAIL,
-          to: [payload.email],
-          subject,
-          html: confirmationHtml({
-            language: payload.language,
-            fullName: payload.fullName,
-            registrationNumber: result.registrationNumber,
-            plannedDates: payload.plannedVisitDates
-          }),
-          attachments: [{
-            content: qrBuffer.toString('base64'),
-            filename: 'the-yarn-fair-visitor-qr.png',
-            contentId: 'visitor-qr'
-          }]
-        });
-
-        emailSent = !sendError;
-        emailError = sendError?.message || null;
-        if (sendError) console.warn('Registration email provider rejected the message', sendError.name || 'unknown');
-
-        await supabase.from('notifications').insert({
-          event_id: result.eventId,
-          registration_id: result.registrationId,
-          channel: 'email',
-          template_code: 'registration_confirmation',
-          recipient: payload.email,
-          language: payload.language,
-          status: emailSent ? 'sent' : 'failed',
-          provider_message_id: sent?.id || null,
-          payload: { registrationNumber: result.registrationNumber },
-          attempt_count: 1,
-          last_error: emailError,
-          sent_at: emailSent ? new Date().toISOString() : null
-        });
-      } catch {
-        console.warn('Could not send or log registration confirmation');
-      }
-    }
-
+    // The database trigger enqueues the confirmation in the same transaction.
     return json({
       registrationNumber: result.registrationNumber,
       qrToken: result.qrToken,
       qrDataUrl: `data:image/png;base64,${qrBuffer.toString('base64')}`,
-      emailSent
+      emailQueued: true
     }, 201);
   } catch (error) {
     console.error('Registration failure:', error);

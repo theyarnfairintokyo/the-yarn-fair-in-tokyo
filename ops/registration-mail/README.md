@@ -1,0 +1,3 @@
+# Registration confirmation delivery
+
+The live Supabase project contains the queue, trigger, restricted worker and five-minute cron. Credentials belong in Supabase Edge Function secrets (`RESEND_API_KEY`, `RESEND_FROM_EMAIL`), never in Git. The `registration_mail_control.enabled` switch remains false until the domain and sender are verified. Inspect `registration_mail_queue` for status, next attempt, sent time and provider ID. A sent status means accepted by Resend, not confirmed inbox delivery. Explicit quota rejections retry after reset. Unknown delivery past the provider's idempotency window enters review to avoid duplicate mail. The SQL files are records of already-applied migrations, not intended for blind re-execution.

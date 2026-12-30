@@ -54,7 +54,9 @@ if (!result) {
         <button class="btn" type="button" id="print-qr">${lang === 'en' ? 'PRINT' : '印刷'}</button>
       </div>
       <p id="qr-save-help" style="font-size:0.9em">${lang === 'en' ? 'On iPhone, use the share menu to Save Image, Save to Files or Print. If the app does not support these options, touch and hold the QR image or take a screenshot and print it from Photos.' : 'iPhoneでは共有メニューから「画像を保存」「ファイルに保存」「プリント」を選択できます。アプリ内で操作できない場合はQR画像を長押し、またはスクリーンショットを撮り、写真アプリから印刷してください。'}</p>
-      <p>${result.emailSent
+      <p>${result.emailQueued
+        ? (lang === 'en' ? 'Your confirmation email is queued. It may arrive the following day during busy periods. Please save your QR code now.' : '確認メールは順次送信します。混雑時は翌日以降になる場合があります。QRコードは今すぐ保存してください。')
+        : result.emailSent
         ? (lang === 'en' ? 'A confirmation email has been sent.' : '登録完了メールを送信しました。')
         : (lang === 'en' ? 'Registration succeeded. Please save the QR code. We could not confirm email delivery.' : '登録は完了しました。確認メールの送信を確認できなかったため、QRコードを保存してください。')}</p>
     </div>`;
